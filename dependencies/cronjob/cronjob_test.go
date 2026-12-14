@@ -78,11 +78,9 @@ func (e cronJobEntrypoint) Client() client.ClientInterface {
 
 func targetCronJob() *batchv1.CronJob {
 	return &batchv1.CronJob{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "cleanup", Namespace: "application", UID: "cronjob-uid", Generation: 7,
-			Annotations: map[string]string{releaseAnnotation: "my-release:42"},
-			Labels:      map[string]string{"version": "v42"},
-		},
+		Name: "cleanup", Namespace: "application", UID: "cronjob-uid", Generation: 7,
+		Annotations: map[string]string{releaseAnnotation: "my-release:42"},
+		Labels:      map[string]string{"version": "v42"},
 		Spec: batchv1.CronJobSpec{
 			Schedule: "* * * * *",
 			JobTemplate: batchv1.JobTemplateSpec{
@@ -97,13 +95,11 @@ func targetCronJob() *batchv1.CronJob {
 
 func oldJob() batchv1.Job {
 	return batchv1.Job{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "cleanup-old", Namespace: "application",
-			OwnerReferences: []metav1.OwnerReference{*metav1.NewControllerRef(targetCronJob(), batchv1.SchemeGroupVersion.WithKind("CronJob"))},
-			Annotations:     map[string]string{releaseAnnotation: "my-release:41"},
-			Labels:          map[string]string{"version": "v41"},
-		},
-		Status: batchv1.JobStatus{Active: 1},
+		Name: "cleanup-old", Namespace: "application",
+		OwnerReferences: []metav1.OwnerReference{*metav1.NewControllerRef(targetCronJob(), batchv1.SchemeGroupVersion.WithKind("CronJob"))},
+		Annotations:     map[string]string{releaseAnnotation: "my-release:41"},
+		Labels:          map[string]string{"version": "v41"},
+		Status:          batchv1.JobStatus{Active: 1},
 	}
 }
 
