@@ -64,11 +64,9 @@ func (e deploymentEntrypoint) Client() client.ClientInterface {
 
 func completeDeployment() *appsv1.Deployment {
 	return &appsv1.Deployment{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "api", Namespace: "application", Generation: 7,
-			Annotations: map[string]string{releaseAnnotation: "my-release:42"},
-		},
-		Spec: appsv1.DeploymentSpec{Replicas: new(int32(3))},
+		Name: "api", Namespace: "application", Generation: 7,
+		Annotations: map[string]string{releaseAnnotation: "my-release:42"},
+		Spec:        appsv1.DeploymentSpec{Replicas: new(int32(3))},
 		Status: appsv1.DeploymentStatus{
 			ObservedGeneration: 7, UpdatedReplicas: 3, Replicas: 3, AvailableReplicas: 3, ReadyReplicas: 3,
 		},
