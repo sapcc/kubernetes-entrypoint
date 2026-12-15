@@ -126,7 +126,7 @@ Use the same marker in the waiting container's environment:
 env:
   - name: DEPENDENCY_CRONJOB_JSON
     value: >-
-      [{"name":"cleanup","annotations":{"example.com/release-id":"{{ .Release.Name }}:{{ .Release.Revision }}"}}]
+      [{"name":"cleanup","namespace":"{{ .Release.Namespace }}","annotations":{"example.com/release-id":"{{ .Release.Name }}:{{ .Release.Revision }}"}}]
 ```
 
 Unlike Deployments, CronJobs have no `status.observedGeneration` acknowledgement.
