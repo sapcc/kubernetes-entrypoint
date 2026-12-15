@@ -74,8 +74,8 @@ func (d Deployment) IsResolved(ctx context.Context, entrypoint entry.EntrypointI
 }
 
 // evaluateDeployment uses only this snapshot: stale success cannot acknowledge
-// a new specification. Completion requires replica convergence and no terminating
-// replicas, rather than relying on conditions.
+// a new specification. Completion requires replica convergence and no unavailable
+// or terminating replicas, rather than relying on conditions.
 func evaluateDeployment(deployment *appsv1.Deployment, annotations, labels map[string]string) (bool, error) {
 	if deployment == nil {
 		return false, errors.New("Deployment was not returned by the API")
@@ -103,7 +103,7 @@ func evaluateDeployment(deployment *appsv1.Deployment, annotations, labels map[s
 	if status.TerminatingReplicas != nil && *status.TerminatingReplicas != 0 {
 		return false, errors.New("rollout incomplete: terminating Pods remain")
 	}
-	if status.UpdatedReplicas == desired && status.Replicas == desired && status.AvailableReplicas == desired {
+	if status.UpdatedReplicas == desired && status.Replicas == desired && status.AvailableReplicas == desired && status.UnavailableReplicas == 0 {
 		return true, nil
 	}
 

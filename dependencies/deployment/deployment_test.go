@@ -102,6 +102,9 @@ var _ = Describe("Deployment snapshot evaluation", func() {
 			d.Status.AvailableReplicas = 2
 		}, false, "rollout incomplete"),
 		Entry("surplus available replicas", func(d *appsv1.Deployment) { d.Status.AvailableReplicas = 4 }, false, "rollout incomplete"),
+		Entry("old ReplicaSet still requests a Pod despite matching actual counts", func(d *appsv1.Deployment) {
+			d.Status.UnavailableReplicas = 1
+		}, false, "rollout incomplete"),
 		Entry("paused even if counts complete", func(d *appsv1.Deployment) { d.Spec.Paused = true }, false, "paused"),
 		Entry("deleting even if counts complete", func(d *appsv1.Deployment) { now := metav1.Now(); d.DeletionTimestamp = &now }, false, "being deleted"),
 		Entry("complete with Progressing=True", func(d *appsv1.Deployment) {
@@ -133,6 +136,10 @@ var _ = Describe("Deployment snapshot evaluation", func() {
 		Entry("zero replicas still have available replicas", func(d *appsv1.Deployment) {
 			d.Spec.Replicas = new(int32(0))
 			d.Status = appsv1.DeploymentStatus{ObservedGeneration: d.Generation, AvailableReplicas: 1}
+		}, false, "rollout incomplete"),
+		Entry("zero replicas still requested by a ReplicaSet", func(d *appsv1.Deployment) {
+			d.Spec.Replicas = new(int32(0))
+			d.Status = appsv1.DeploymentStatus{ObservedGeneration: d.Generation, UnavailableReplicas: 1}
 		}, false, "rollout incomplete"),
 		Entry("zero replicas still subject to pause guard", func(d *appsv1.Deployment) {
 			d.Spec.Replicas = new(int32(0))
